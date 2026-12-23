@@ -13,6 +13,8 @@ class Scenario:
     stack: T.List[Step] = []
     roles: T.List = []
     markdown_fn: str | None = None
+    # The document type (e.g. `scenarios` or `adr_cards`) of the spec file
+    doc_type: str = "scenarios"
     steps: T.List[Step] = []
 
     @property

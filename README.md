@@ -17,8 +17,11 @@ component_name: jogger
 package_config_by_name:
   jogger:
     output_dir: .
-    scenario_paths:
-      - scenarios/**/scenario.py
+    paths:
+      scenarios:
+        - scenarios/**/scenario.py
+      adr_cards:
+        - adr_cards/**/card.py
 ```
 
 - `component_name`: the name of the component in the spec store.
@@ -26,9 +29,14 @@ package_config_by_name:
   resolved against the config file's directory (or against `root_dir`, if set).
 - `root_dir` (optional): the directory that contains the spec files, relative
   to the config file. Defaults to the directory of the config file.
-- `package_config_by_name`: per package, the glob patterns of its scenario
-  files (relative to `root_dir`) and an optional `output_dir` (relative to the
-  component's `output_dir`, defaulting to the package name).
+- `package_config_by_name`: per package, its `paths` and an optional
+  `output_dir` (relative to the component's `output_dir`, defaulting to the
+  package name).
+- `paths`: per document type, the glob patterns of its spec files (relative to
+  `root_dir`). Each document type is rendered in the same way, to a directory
+  of the same name (e.g. `scenarios/` and `adr_cards/`). The names of the
+  documents must be unique across the types of a component. The older key
+  `scenario_paths` is a shorthand for `paths: {scenarios: ...}`.
 
 ### Referencing other configs
 

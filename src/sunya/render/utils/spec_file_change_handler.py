@@ -3,6 +3,7 @@ import time
 from pathlib import Path
 
 from sunya.render.actions.render_specs import render_specs
+from sunya.render.rules.get_patterns_by_doc_type import get_all_patterns
 from sunya.render.utils.get_scenario_watch_dirs import is_scenario_spec_path
 from sunya.utils.get_logger import get_logger
 from watchdog.events import FileSystemEventHandler
@@ -82,7 +83,7 @@ class SpecFileChangeHandler(FileSystemEventHandler):
             # A file that matches a scenario pattern (it may be new)
             package_config_by_name = ctx.config_dict.get("package_config_by_name") or {}
             for package_config in package_config_by_name.values():
-                patterns = package_config.get("scenario_paths", [])
+                patterns = get_all_patterns(package_config)
                 if is_scenario_spec_path(ctx.root_dir, patterns, path):
                     return True
         return False

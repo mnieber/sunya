@@ -17,7 +17,8 @@ def create_simple_scenarios_dir(root_config_context):
     """
     Create a simple 'store' directory in the root config's output dir.
 
-    The structure mirrors: store/{component_name}/scenarios/{scenario_name}.md
+    The structure mirrors: store/{component_name}/{doc_type}/{scenario_name}.md,
+    where the doc_type is e.g. `scenarios` or `adr_cards`
 
     Args:
         root_config_context: The root ConfigContext containing the output_dir
@@ -51,12 +52,11 @@ def create_simple_scenarios_dir(root_config_context):
         component_dir = store_dir / component.name
         component_dir.mkdir(exist_ok=True, parents=True)
 
-        # Create scenarios subdirectory
-        scenarios_dir = component_dir / "scenarios"
-        scenarios_dir.mkdir(exist_ok=True, parents=True)
-
-        # Write each scenario markdown file
+        # Write each scenario markdown file, in the directory of its doc type
         for scenario in component.scenarios:
+            scenarios_dir = component_dir / scenario.doc_type
+            scenarios_dir.mkdir(exist_ok=True, parents=True)
+
             if not scenario.markdown_fn:
                 logger.warning(
                     f"Scenario '{scenario.name}' in component '{component.name}' "

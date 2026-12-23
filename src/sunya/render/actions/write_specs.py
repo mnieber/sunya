@@ -4,6 +4,8 @@ import sys
 from pathlib import Path
 
 from sunya.render.rules.get_markdown_signature import get_markdown_signature
+from sunya.render.rules.get_patterns_by_doc_type import get_patterns_by_doc_type
+from sunya.render.rules.get_popover_style import get_popover_style
 from sunya.render.utils.file_writer import FileWriter
 from sunya.render.utils.filepath_to_import_path import filepath_to_import_path
 from sunya.render.utils.get_scenario_spec_paths import get_scenario_spec_paths
@@ -22,22 +24,18 @@ def write_specs(
     if package_output_path is None:
         package_output_path = package
 
-    # Get scenario spec paths
-    scenario_spec_paths = get_scenario_spec_paths(
-        root_dirname, spec_config["scenario_paths"]
-    )
+    watch_paths = set()
 
-    # Write scenarios
-    with _isolate_imports(str(root_dirname)):
-        _write_scenarios(package_output_path, scenario_spec_paths, file_writer)
+    # Write the spec files of each document type (e.g. scenarios, adr_cards)
+    for doc_type, patterns in get_patterns_by_doc_type(spec_config).items():
+        spec_paths = get_scenario_spec_paths(root_dirname, patterns)
+        with _isolate_imports(str(root_dirname)):
+            _write_scenarios(package_output_path, spec_paths, file_writer, doc_type)
+        watch_paths.update((Path(root_dirname) / path).resolve() for path in spec_paths)
 
     # Write modules
     _write_modules(package_output_path, file_writer)
 
-    watch_paths = set()
-    watch_paths.update(
-        (Path(root_dirname) / path).resolve() for path in scenario_spec_paths
-    )
     return watch_paths
 
 
@@ -62,14 +60,22 @@ def _isolate_imports(extra_path):
             del sys.path[0]
 
 
-def _write_scenarios(package, scenario_spec_paths, file_writer: FileWriter):
+def _write_scenarios(
+    package, scenario_spec_paths, file_writer: FileWriter, doc_type: str
+):
     for scenario_module_path in scenario_spec_paths:
         module_name = filepath_to_import_path(scenario_module_path)
         importlib.import_module(module_name)
         scenario = get_scenario()
+        scenario.doc_type = doc_type
         scenario_markdown = _get_scenario_markdown(scenario)
         scenario.markdown_fn = file_writer.write_scenario(
-            package, scenario, get_markdown_signature() + scenario_markdown
+            package,
+            scenario,
+            get_markdown_signature()
+            + get_popover_style(scenario_markdown)
+            + scenario_markdown,
+            doc_type,
         )
 
 

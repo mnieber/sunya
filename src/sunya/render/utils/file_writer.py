@@ -6,8 +6,8 @@ class FileWriter:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(exist_ok=True, parents=True)
 
-    def write_scenario(self, package, scenario, scenario_md):
-        fn = self._get_fn([package, "scenarios"], scenario.name + ".md")
+    def write_scenario(self, package, scenario, scenario_md, doc_type="scenarios"):
+        fn = self._get_fn([package, doc_type], scenario.name + ".md")
         self._write_file(fn, scenario_md)
         return fn
 

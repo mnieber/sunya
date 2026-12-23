@@ -2,6 +2,7 @@ from sunya.render.actions.create_simple_scenarios_dir import (
     create_simple_scenarios_dir,
 )
 from sunya.render.actions.wipe_spec_files import wipe_spec_files
+from sunya.render.rules.get_patterns_by_doc_type import get_patterns_by_doc_type
 from sunya.render.actions.write_specs import write_specs
 from sunya.scenarios.actions.create_component import create_component
 from sunya.scenarios.models.store import get_store
@@ -36,7 +37,11 @@ def render_specs(
             # Default to package name, but allow override via output_dir
             package_output_path = package_config.get("output_dir", package_name)
 
-            wipe_spec_files(config_context.file_writer, package_output_path)
+            wipe_spec_files(
+                config_context.file_writer,
+                package_output_path,
+                get_patterns_by_doc_type(package_config).keys(),
+            )
             more_watch_paths = write_specs(
                 config_context.root_dir,
                 package_name,
